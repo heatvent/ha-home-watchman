@@ -74,11 +74,11 @@ async def test_away_round_runs_when_alarm_already_armed(
         **away,
         "when_everyone_away": away,
     }
-    entry = MockConfigEntry(domain=DOMAIN, title="Night Watchman", data=data, unique_id=DOMAIN)
+    entry = MockConfigEntry(domain=DOMAIN, title="Home Watchman", data=data, unique_id=DOMAIN)
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    # Night Watchman's own switch platform loads the switch domain; register the mock after it.
+    # Home Watchman's own switch platform loads the switch domain; register the mock after it.
     hass.services.async_register("switch", "turn_on", _presence_on)
 
     # Everyone leaves; another automation arms Away 10 minutes later.
@@ -98,7 +98,7 @@ async def test_away_round_runs_when_alarm_already_armed(
     assert "alarm_arm_away" not in calls
     assert entry.runtime_data.away_alarm_managed is False
 
-    # Coming home: Night Watchman does not disarm an alarm it did not arm.
+    # Coming home: Home Watchman does not disarm an alarm it did not arm.
     hass.states.async_set(PERSON, "home")
     await hass.async_block_till_done()
     assert "alarm_disarm" not in calls

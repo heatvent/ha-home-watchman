@@ -1,4 +1,4 @@
-"""Night Watchman option and schedule helpers (no Home Assistant state)."""
+"""Home Watchman option and schedule helpers (no Home Assistant state)."""
 
 from __future__ import annotations
 import re

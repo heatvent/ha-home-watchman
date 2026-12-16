@@ -56,7 +56,7 @@ async def _setup(hass: HomeAssistant, freezer: FrozenDateTimeFactory, night_arm:
 
     hass.services.async_register("alarm_control_panel", "alarm_arm_home", _arm_home)
     async_mock_service(hass, "notify", "phones_group")
-    entry = MockConfigEntry(domain=DOMAIN, title="Night Watchman", data=_data(night_arm), unique_id=DOMAIN)
+    entry = MockConfigEntry(domain=DOMAIN, title="Home Watchman", data=_data(night_arm), unique_id=DOMAIN)
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()

@@ -1,4 +1,4 @@
-"""Button that runs one Night Watchman round immediately."""
+"""Button that runs one Home Watchman round immediately."""
 
 from __future__ import annotations
 
@@ -32,6 +32,6 @@ class NightWatchmanRunButton(ButtonEntity):
         self._attr_device_info = watchman_device(runtime.entry.entry_id)
 
     async def async_press(self) -> None:
-        """Start one round if Night Watchman is enabled."""
+        """Start one round if Home Watchman is enabled."""
         if self._runtime.run_now is not None:
             await self._runtime.run_now()

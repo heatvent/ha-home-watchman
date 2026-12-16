@@ -2,6 +2,7 @@
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.night_watchman.const import (
@@ -21,14 +22,14 @@ DATA = {
 
 
 async def test_setup_and_unload(hass: HomeAssistant) -> None:
-    entry = MockConfigEntry(domain=DOMAIN, title="Night Watchman", data=DATA, unique_id=DOMAIN)
+    entry = MockConfigEntry(domain=DOMAIN, title="Home Watchman", data=DATA, unique_id=DOMAIN)
     entry.add_to_hass(hass)
 
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
     assert entry.runtime_data is not None
-    assert hass.states.get("switch.night_watchman_enabled") is not None
+    assert hass.states.get("switch.home_watchman_enabled") is not None
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
@@ -53,7 +54,7 @@ async def test_run_round_with_a_lock(hass: HomeAssistant) -> None:
     async_mock_service(hass, "notify", "phones_group")
 
     data = {**DATA, CONF_DOORS_TO_LOCK: {"lock_entity_1": "lock.front_door", "contact_entity_1": "binary_sensor.front_door"}}
-    entry = MockConfigEntry(domain=DOMAIN, title="Night Watchman", data=data, unique_id=DOMAIN)
+    entry = MockConfigEntry(domain=DOMAIN, title="Home Watchman", data=data, unique_id=DOMAIN)
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -65,3 +66,32 @@ async def test_run_round_with_a_lock(hass: HomeAssistant) -> None:
     assert entry.runtime_data.last_round_summary
     assert locked == ["lock.front_door"], entry.runtime_data.last_round_summary
     assert hass.states.get("lock.front_door").state == "locked"
+
+
+async def test_old_name_is_updated_and_entity_ids_are_kept(hass: HomeAssistant) -> None:
+    """An entry from before the rename gets the new title and keeps its entity IDs."""
+    entry = MockConfigEntry(domain=DOMAIN, title="Night Watchman", data=DATA, unique_id=DOMAIN)
+    entry.add_to_hass(hass)
+    er.async_get(hass).async_get_or_create(
+        "switch",
+        DOMAIN,
+        f"{entry.entry_id}_enabled",
+        suggested_object_id="night_watchman_enabled",
+        config_entry=entry,
+    )
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.title == "Home Watchman"
+    state = hass.states.get("switch.night_watchman_enabled")
+    assert state is not None
+    assert state.name == "Home Watchman Enabled"
+
+
+async def test_custom_title_is_kept(hass: HomeAssistant) -> None:
+    """A title the user chose is not replaced."""
+    entry = MockConfigEntry(domain=DOMAIN, title="My House", data=DATA, unique_id=DOMAIN)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.title == "My House"

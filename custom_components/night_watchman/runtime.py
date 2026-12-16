@@ -1,4 +1,4 @@
-"""Night Watchman per-entry runtime state."""
+"""Home Watchman per-entry runtime state."""
 
 from __future__ import annotations
 from collections.abc import Awaitable, Callable
@@ -60,7 +60,7 @@ def _away_already_secured(hass: HomeAssistant, runtime: NightWatchmanRuntime, op
 
 
 def _should_disarm_alarm(runtime: NightWatchmanRuntime) -> bool:
-    """Disarm only an alarm Night Watchman itself armed. The flag survives a restart."""
+    """Disarm only an alarm Home Watchman itself armed. The flag survives a restart."""
     return runtime.away_alarm_managed
 
 
@@ -113,7 +113,7 @@ class NightWatchmanRuntime:
 
     @callback
     def note_self_action(self, entity_id: str, when: datetime | None = None) -> None:
-        """Remember a change Night Watchman made so it does not trip the quiet gate."""
+        """Remember a change Home Watchman made so it does not trip the quiet gate."""
         acted = when or dt_util.as_local(dt_util.utcnow())
         self.self_actions[entity_id] = acted
         self.activity_times.pop(entity_id, None)
