@@ -46,6 +46,8 @@ from .const import (
     DEFAULT_AWAY_ALARM_MODE,
     DEFAULT_NIGHT_ARM_MODE,
     DOMAIN,
+    OLD_DOMAIN,
+    TITLE,
     LEGACY_AWAY_KEEP_ON_LIGHTS,
     LEGACY_INCLUDE_HOME_MODE_ONLY_LIGHTS,
     LEGACY_INCLUDE_MONITORED_DEVICES,
@@ -380,7 +382,7 @@ def _normalize_submission(user_input: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
-class NightWatchmanConfigFlow(ConfigFlow, domain=DOMAIN):
+class HomeWatchmanConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle the Home Watchman config flow."""
 
     VERSION = 1
@@ -388,13 +390,18 @@ class NightWatchmanConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Create the entry."""
         errors: dict[str, str] = {}
+        if user_input is None and (old := self.hass.config_entries.async_entries(OLD_DOMAIN)):
+            # Set up as Night Watchman before 2.0.0: carry its settings over.
+            await self.async_set_unique_id(DOMAIN)
+            self._abort_if_unique_id_configured()
+            return self.async_create_entry(title=TITLE, data=dict(old[0].data), options=dict(old[0].options))
         if user_input is not None:
             if _clean_notify(user_input.get(CONF_NOTIFY_SERVICE)) is None:
                 errors[CONF_NOTIFY_SERVICE] = "invalid_notify_service"
             else:
                 await self.async_set_unique_id(DOMAIN)
                 self._abort_if_unique_id_configured()
-                return self.async_create_entry(title="Home Watchman", data=_normalize_submission(user_input))
+                return self.async_create_entry(title=TITLE, data=_normalize_submission(user_input))
         return self.async_show_form(
             step_id="user",
             data_schema=_schedule_schema(user_input or {}),
@@ -405,9 +412,9 @@ class NightWatchmanConfigFlow(ConfigFlow, domain=DOMAIN):
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         """Return the options flow."""
-        return NightWatchmanOptionsFlow()
+        return HomeWatchmanOptionsFlow()
 
-class NightWatchmanOptionsFlow(OptionsFlow):
+class HomeWatchmanOptionsFlow(OptionsFlow):
     """Edit schedule, activity devices, and lights to turn off."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

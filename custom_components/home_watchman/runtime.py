@@ -50,7 +50,7 @@ class RoundOutcome:
         return self.secure and not self.lights_deferred
 
 
-def _away_already_secured(hass: HomeAssistant, runtime: NightWatchmanRuntime, options: dict[str, Any]) -> bool:
+def _away_already_secured(hass: HomeAssistant, runtime: HomeWatchmanRuntime, options: dict[str, Any]) -> bool:
     """True when this away pass already finished, or Presence Simulation still shows it ran.
 
     An alarm armed by someone else (another automation, a keypad) does not count: the
@@ -59,12 +59,12 @@ def _away_already_secured(hass: HomeAssistant, runtime: NightWatchmanRuntime, op
     return runtime.away_secured or _presence_is_on(hass, options)
 
 
-def _should_disarm_alarm(runtime: NightWatchmanRuntime) -> bool:
+def _should_disarm_alarm(runtime: HomeWatchmanRuntime) -> bool:
     """Disarm only an alarm Home Watchman itself armed. The flag survives a restart."""
     return runtime.away_alarm_managed
 
 
-class NightWatchmanRuntime:
+class HomeWatchmanRuntime:
     """Shared state for the switch, sensors, and the night rounds."""
 
     def __init__(self, entry: ConfigEntry) -> None:
@@ -142,7 +142,7 @@ class NightWatchmanRuntime:
 
 
 @callback
-def _remember_activity(runtime: NightWatchmanRuntime, event: Event) -> None:
+def _remember_activity(runtime: HomeWatchmanRuntime, event: Event) -> None:
     """Remember a real change. Ignore startup noise and actions this round just took."""
     if runtime.suppress_activity:
         return
@@ -164,13 +164,13 @@ def _remember_activity(runtime: NightWatchmanRuntime, event: Event) -> None:
     )
 
 
-def _stamp_self_action(hass: HomeAssistant, runtime: NightWatchmanRuntime, entity_id: str, now: datetime) -> None:
+def _stamp_self_action(hass: HomeAssistant, runtime: HomeWatchmanRuntime, entity_id: str, now: datetime) -> None:
     state = hass.states.get(entity_id)
     when = dt_util.as_local(state.last_changed) if state is not None and state.last_changed else now
     runtime.note_self_action(entity_id, when)
 
 
-def _remaining_quiet_seconds(hass: HomeAssistant, options: dict[str, Any], runtime: NightWatchmanRuntime) -> int:
+def _remaining_quiet_seconds(hass: HomeAssistant, options: dict[str, Any], runtime: HomeWatchmanRuntime) -> int:
     """Seconds still needed before the house counts as quiet. Zero when it already is."""
     quiet_seconds = _positive_int(options.get(CONF_QUIET_MINUTES), 45) * 60
     now = dt_util.as_local(dt_util.utcnow())

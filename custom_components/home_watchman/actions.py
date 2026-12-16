@@ -20,7 +20,7 @@ from .helpers import (
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .runtime import NightWatchmanRuntime
+    from .runtime import HomeWatchmanRuntime
 
 
 _LOGGER = logging.getLogger(__name__)
@@ -59,7 +59,7 @@ _LOCK_CONFIRM_DELAY = 0.5
 
 
 def _activity_stamp(
-    hass: HomeAssistant, entity_id: str, runtime: NightWatchmanRuntime
+    hass: HomeAssistant, entity_id: str, runtime: HomeWatchmanRuntime
 ) -> datetime | None:
     """When this entity last changed for real.
 
@@ -86,7 +86,7 @@ def _changed_recently(
     entity_id: str,
     quiet: timedelta,
     now: datetime,
-    runtime: NightWatchmanRuntime,
+    runtime: HomeWatchmanRuntime,
 ) -> bool:
     """True when this entity changed recently for a reason other than Home Watchman."""
     changed = _activity_stamp(hass, entity_id, runtime)
@@ -164,7 +164,7 @@ def _recent_activity_names(
     entity_ids: list[str],
     quiet: timedelta,
     now: datetime,
-    runtime: NightWatchmanRuntime,
+    runtime: HomeWatchmanRuntime,
 ) -> list[str]:
     names: list[str] = []
     for entity_id in entity_ids:

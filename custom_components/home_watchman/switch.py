@@ -19,10 +19,10 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Add the pause switch."""
-    async_add_entities([NightWatchmanSwitch(entry.runtime_data)])
+    async_add_entities([HomeWatchmanSwitch(entry.runtime_data)])
 
 
-class NightWatchmanSwitch(SwitchEntity, RestoreEntity):
+class HomeWatchmanSwitch(SwitchEntity, RestoreEntity):
     """Turn this off to skip rounds. The sensors keep updating."""
 
     _attr_has_entity_name = True

@@ -11,7 +11,7 @@ from pytest_homeassistant_custom_component.common import (
     async_mock_service,
 )
 
-from custom_components.night_watchman.const import (
+from custom_components.home_watchman.const import (
     CONF_ACTIVITY_MOTION,
     CONF_AWAY_ALARM,
     CONF_AWAY_PEOPLE,

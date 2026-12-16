@@ -33,7 +33,7 @@ from .actions import (
     _wait_for_state,
 )
 from .runtime import (
-    NightWatchmanRuntime,
+    HomeWatchmanRuntime,
     RoundOutcome,
     _stamp_self_action,
 )
@@ -54,7 +54,7 @@ _ACTIVE_ROUNDS: set[str] = set()
 async def _run_round(
     hass: HomeAssistant,
     entry: ConfigEntry,
-    runtime: NightWatchmanRuntime,
+    runtime: HomeWatchmanRuntime,
     now: datetime,
     *,
     enforce_quiet: bool = True,
@@ -187,7 +187,7 @@ async def _run_round(
 async def _execute_round(
     hass: HomeAssistant,
     entry: ConfigEntry,
-    runtime: NightWatchmanRuntime,
+    runtime: HomeWatchmanRuntime,
     now: datetime,
     *,
     enforce_quiet: bool,

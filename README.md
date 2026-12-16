@@ -14,7 +14,12 @@ You choose every device. A new light, sensor, or switch is ignored until you add
 
 ---
 
-Before version 1.1.0 this was called **Night Watchman**. Only the name changed: the folder, the domain (`night_watchman`) and your entity IDs stay the same, and your settings carry over.
+This was called **Night Watchman** before version 1.1.0, and version 2.0.0 changed the domain and folder from `night_watchman` to `home_watchman`. To move from an older version:
+
+1. Install 2.0.0 and **restart** Home Assistant.
+2. Add the **Home Watchman** integration. It copies your Night Watchman settings.
+3. Delete the old **Night Watchman** entry and the `custom_components/night_watchman` folder, then restart again.
+4. Change `night_watchman` to `home_watchman` in any automation or dashboard that uses its entities.
 
 ---
 
@@ -121,7 +126,7 @@ The HACS store list may show a placeholder icon. That is a HACS limitation. Afte
 
 ### Manual
 
-Copy only `custom_components/night_watchman` into your Home Assistant `custom_components` folder. Do not copy the rest of this repo, and do not rename the folder.
+Copy only `custom_components/home_watchman` into your Home Assistant `custom_components` folder. Do not copy the rest of this repo, and do not rename the folder.
 
 ---
 
@@ -172,4 +177,4 @@ Written by heatvent, developed with [Cursor](https://cursor.com) and [Claude Cod
 
 ## Updates
 
-Each release tag is `v` plus the version in `custom_components/night_watchman/manifest.json`. Version `1.0.29` is tag `v1.0.29`. Bump both together. HACS offers the new release. Restart Home Assistant after installing it.
+Each release tag is `v` plus the version in `custom_components/home_watchman/manifest.json`. Version `1.0.29` is tag `v1.0.29`. Bump both together. HACS offers the new release. Restart Home Assistant after installing it.
