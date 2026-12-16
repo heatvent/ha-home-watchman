@@ -1,4 +1,4 @@
-"""Switch that pauses Night Watchman without removing it."""
+"""Switch that pauses Home Watchman without removing it."""
 
 from __future__ import annotations
 

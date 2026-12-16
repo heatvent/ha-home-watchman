@@ -1,4 +1,4 @@
-"""Shared device info for Night Watchman entities."""
+"""Shared device info for Home Watchman entities."""
 
 from homeassistant.helpers.device_registry import DeviceInfo
 
@@ -9,6 +9,6 @@ def watchman_device(entry_id: str) -> DeviceInfo:
     """Group the switch and sensors under one device."""
     return DeviceInfo(
         identifiers={(DOMAIN, entry_id)},
-        name="Night Watchman",
-        manufacturer="Night Watchman",
+        name="Home Watchman",
+        manufacturer="Home Watchman",
     )

@@ -1,4 +1,4 @@
-"""Night Watchman secure rounds."""
+"""Home Watchman secure rounds."""
 
 from __future__ import annotations
 import logging
@@ -120,7 +120,7 @@ async def _run_round(
                 seen_locks.add(lock_entity)
             continue
         if lock_entity == contact or _is_overhead(hass, lock_entity):
-            _LOGGER.warning("Night Watchman will not lock %s", lock_entity)
+            _LOGGER.warning("Home Watchman will not lock %s", lock_entity)
             seen_locks.add(lock_entity)
             continue
         if lock_token == "locked":
@@ -212,7 +212,7 @@ async def _execute_round(
             for_away=for_away,
         )
     except Exception:
-        _LOGGER.exception("Night Watchman round failed")
+        _LOGGER.exception("Home Watchman round failed")
         summary = "Round failed. Check the Home Assistant log."
         outcome = RoundOutcome(summary=summary)
     finally:

@@ -1,4 +1,4 @@
-"""Night Watchman calls into Home Assistant: entities, locks, alarm, presence, notify."""
+"""Home Watchman calls into Home Assistant: entities, locks, alarm, presence, notify."""
 
 from __future__ import annotations
 import asyncio
@@ -88,7 +88,7 @@ def _changed_recently(
     now: datetime,
     runtime: NightWatchmanRuntime,
 ) -> bool:
-    """True when this entity changed recently for a reason other than Night Watchman."""
+    """True when this entity changed recently for a reason other than Home Watchman."""
     changed = _activity_stamp(hass, entity_id, runtime)
     return changed is not None and changed > now - quiet
 
@@ -115,7 +115,7 @@ async def _call_entity(hass: HomeAssistant, domain: str, service: str, entity_id
             blocking=True,
         )
     except Exception:
-        _LOGGER.exception("Night Watchman could not %s %s", service, entity_id)
+        _LOGGER.exception("Home Watchman could not %s %s", service, entity_id)
         return False
     return True
 
@@ -136,7 +136,7 @@ async def _lock_and_confirm(hass: HomeAssistant, entity_id: str, attempts: int =
             continue
         if await _wait_for_state(hass, entity_id, frozenset({"locked"})):
             return True
-    _LOGGER.error("Night Watchman lock %s did not report locked", entity_id)
+    _LOGGER.error("Home Watchman lock %s did not report locked", entity_id)
     return False
 
 
@@ -150,7 +150,7 @@ async def _turn_off_and_confirm(hass: HomeAssistant, entity_id: str) -> bool:
     state = hass.states.get(entity_id)
     if state is not None and state.state != STATE_ON:
         return True
-    _LOGGER.error("Night Watchman %s stayed on", entity_id)
+    _LOGGER.error("Home Watchman %s stayed on", entity_id)
     return False
 
 
@@ -224,7 +224,7 @@ async def _set_alarm(
     expected = f"armed_{mode}" if arm else "disarmed"
     state = hass.states.get(alarm_id)
     if state is None or state.state in _IGNORED_ACTIVITY:
-        _LOGGER.error("Night Watchman alarm %s is not available", alarm_id)
+        _LOGGER.error("Home Watchman alarm %s is not available", alarm_id)
         return False
     token = state.state.strip().casefold()
     if token == expected:
@@ -242,7 +242,7 @@ async def _set_alarm(
         current = hass.states.get(alarm_id)
         if current is not None and current.state.strip().casefold() == expected:
             return True
-    _LOGGER.error("Night Watchman alarm %s did not reach %s", alarm_id, expected)
+    _LOGGER.error("Home Watchman alarm %s did not reach %s", alarm_id, expected)
     return False
 
 
@@ -256,7 +256,7 @@ def _alarm_is_disarmed(hass: HomeAssistant, options: dict[str, Any]) -> bool:
 
 
 def _alarm_armed_by_others(hass: HomeAssistant, options: dict[str, Any]) -> bool:
-    """True when the selected alarm is already armed (or arming) and Night Watchman did not arm it."""
+    """True when the selected alarm is already armed (or arming) and Home Watchman did not arm it."""
     alarm_id = _away_alarm(options)
     if not alarm_id:
         return False
@@ -280,9 +280,9 @@ async def _notify(hass: HomeAssistant, options: dict[str, Any], message: str) ->
     """Send a notice after every round to each configured notify service or entity."""
     targets = _notify_service_names(options.get(CONF_NOTIFY_SERVICE))
     if not targets:
-        _LOGGER.error("Night Watchman notify service is not a plain service name")
+        _LOGGER.error("Home Watchman notify service is not a plain service name")
         return
-    payload = {"title": "Night watchman", "message": message}
+    payload = {"title": "Home Watchman", "message": message}
     for name in targets:
         try:
             if hass.services.has_service("notify", name):
@@ -294,14 +294,14 @@ async def _notify(hass: HomeAssistant, options: dict[str, Any], message: str) ->
                 await hass.services.async_call(
                     "notify",
                     "send_message",
-                    {"message": f"Night watchman: {message}"},
+                    {"message": f"Home Watchman: {message}"},
                     target={"entity_id": entity_id},
                     blocking=False,
                 )
                 continue
             _LOGGER.error(
-                "Night Watchman notify target %s is not an available notify service or entity",
+                "Home Watchman notify target %s is not an available notify service or entity",
                 name,
             )
         except Exception:
-            _LOGGER.exception("Night Watchman could not notify %s", name)
+            _LOGGER.exception("Home Watchman could not notify %s", name)

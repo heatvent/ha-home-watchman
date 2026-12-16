@@ -1,4 +1,4 @@
-"""Night Watchman rounds."""
+"""Home Watchman rounds."""
 
 from __future__ import annotations
 import logging
@@ -18,6 +18,8 @@ from .const import (
     CONF_INTERVAL,
     CONF_START,
     DOMAIN,
+    OLD_TITLE,
+    TITLE,
     PLATFORMS,
 )
 from .helpers import (
@@ -72,7 +74,9 @@ type WatchmanConfigEntry = ConfigEntry["NightWatchmanRuntime"]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> bool:
-    """Set up one Night Watchman entry."""
+    """Set up one Home Watchman entry."""
+    if entry.title == OLD_TITLE:
+        hass.config_entries.async_update_entry(entry, title=TITLE)
     runtime = NightWatchmanRuntime(entry)
     entry.runtime_data = runtime
     store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
@@ -140,7 +144,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
         follow_ups: list[str] = []
         if _away_alarm(options) and _alarm_armed_by_others(hass, options):
             # Someone else armed it first. Leave it as it is and do not take it over,
-            # so Night Watchman will not disarm it when someone comes home.
+            # so Home Watchman will not disarm it when someone comes home.
             follow_ups.append("Alarm already armed.")
         elif _away_alarm(options):
             if await _set_alarm(hass, options, True):
@@ -208,10 +212,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
             if await _set_alarm(hass, options, False):
                 runtime.away_alarm_managed = False
                 await _save_state()
-                _LOGGER.info("Night Watchman disarmed the alarm because someone came home")
+                _LOGGER.info("Home Watchman disarmed the alarm because someone came home")
                 await _notify(hass, options, "Alarm disarmed.")
         if _presence_switch(options) and await _set_presence(hass, options, False):
-            _LOGGER.info("Night Watchman stopped presence simulation because someone came home")
+            _LOGGER.info("Home Watchman stopped presence simulation because someone came home")
             await _notify(hass, options, "Presence simulation stopped.")
 
     async def _tick(now: datetime) -> None:
@@ -224,7 +228,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
         end = _minutes(options.get(CONF_END, "05:00:00"))
         interval = _positive_int(options.get(CONF_INTERVAL), 60)
         if start is None or end is None:
-            _LOGGER.error("Night Watchman has an invalid schedule")
+            _LOGGER.error("Home Watchman has an invalid schedule")
             return
         now_m = local.hour * 60 + local.minute
         if not round_is_due(now_m, start, end, interval):
@@ -238,7 +242,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
             and (_away_already_secured(hass, runtime, options) or runtime.away_wait_pending)
         )
         if away_owns:
-            _LOGGER.debug("Night Watchman skipped the night round because everyone is away")
+            _LOGGER.debug("Home Watchman skipped the night round because everyone is away")
             if is_last:
                 await _send_night_summary(options, local, start, end, away=True)
             return
@@ -260,7 +264,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
     async def _night_arm_after(options: dict[str, Any], local: datetime, outcome: RoundOutcome) -> str:
         """Optional night arm. Only after a still, secure round with someone home and the panel disarmed.
 
-        Night Watchman never disarms a night arm. Morning disarm is left to the user's own automations.
+        Home Watchman never disarms a night arm. Morning disarm is left to the user's own automations.
         """
         if not _night_arm(options) or not outcome.still or not _alarm_is_disarmed(hass, options):
             return outcome.summary
@@ -270,7 +274,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
         mode = _night_arm_mode(options)
         if await _set_alarm(hass, options, True, mode=mode):
             note = f"Alarm armed {mode.title()}."
-            _LOGGER.info("Night Watchman armed the alarm (%s) because the house is quiet and secure", mode)
+            _LOGGER.info("Home Watchman armed the alarm (%s) because the house is quiet and secure", mode)
         else:
             note = "Alarm arm failed."
         await _notify(hass, options, note)
@@ -312,7 +316,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
     async def _run_now() -> None:
         """Manual round. Skips the quiet gate so locks and lights are exercised now."""
         if not runtime.enabled:
-            await _notify(hass, _settings(entry), "Skipped: Night Watchman is paused.")
+            await _notify(hass, _settings(entry), "Skipped: Home Watchman is paused.")
             return
         await _execute_round(
             hass,

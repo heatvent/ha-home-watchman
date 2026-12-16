@@ -1,4 +1,4 @@
-"""Config flow for Night Watchman."""
+"""Config flow for Home Watchman."""
 
 from __future__ import annotations
 
@@ -381,7 +381,7 @@ def _normalize_submission(user_input: dict[str, Any]) -> dict[str, Any]:
 
 
 class NightWatchmanConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Handle the Night Watchman config flow."""
+    """Handle the Home Watchman config flow."""
 
     VERSION = 1
 
@@ -394,7 +394,7 @@ class NightWatchmanConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 await self.async_set_unique_id(DOMAIN)
                 self._abort_if_unique_id_configured()
-                return self.async_create_entry(title="Night Watchman", data=_normalize_submission(user_input))
+                return self.async_create_entry(title="Home Watchman", data=_normalize_submission(user_input))
         return self.async_show_form(
             step_id="user",
             data_schema=_schedule_schema(user_input or {}),

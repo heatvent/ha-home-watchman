@@ -5,7 +5,7 @@
     },
     "step": {
       "user": {
-        "title": "Night Watchman",
+        "title": "Home Watchman",
         "description": "Rounds run from the first time through the last time. Motion or a door change during the quiet period skips the round. A recent light change still allows locks and leaves those lights on.",
         "data": {
           "start": "First round",
@@ -47,7 +47,7 @@
           },
           "night_alarm": {
             "name": "At Night",
-            "description": "Optional. Arms the Alarm Panel chosen under When Everyone Is Away once a night round finds the house still. Night Watchman never disarms a night arm; use your own morning automation for that.",
+            "description": "Optional. Arms the Alarm Panel chosen under When Everyone Is Away once a night round finds the house still. Home Watchman never disarms a night arm; use your own morning automation for that.",
             "data": {
               "night_arm": "Arm When the House Is Still",
               "night_arm_mode": "Night Arm Mode"
@@ -69,10 +69,10 @@
               "presence_simulation_switch": "Presence Simulation Switch"
             },
             "data_description": {
-              "away_enabled": "When on, Night Watchman waits for the quiet period after the last person leaves, runs one secure round, then can arm an alarm and start Presence Simulation.",
+              "away_enabled": "When on, Home Watchman waits for the quiet period after the last person leaves, runs one secure round, then can arm an alarm and start Presence Simulation.",
               "away_people": "Every person here must be away before the secure round runs.",
               "leave_on_when_away": "Not used for activity. Outdoor lights such as Front Yard and Backyard. Left alone when everyone leaves; night rounds can still turn them off.",
-              "away_alarm": "Optional. Armed after a successful secure round. Disarmed when someone comes home only if Night Watchman armed it.",
+              "away_alarm": "Optional. Armed after a successful secure round. Disarmed when someone comes home only if Home Watchman armed it.",
               "away_alarm_mode": "How to arm the panel after the secure round. Away is usual when everyone has left.",
               "presence_simulation_switch": "Optional. Turned on after that secure round. Turned off when someone comes home. Night rounds are skipped while everyone is away."
             }
@@ -100,7 +100,7 @@
     },
     "step": {
       "init": {
-        "title": "Night Watchman",
+        "title": "Home Watchman",
         "description": "Rounds run from the first time through the last time. Motion or a door change during the quiet period skips the round. A recent light change still allows locks and leaves those lights on.",
         "data_description": {
           "activity_lights": "Indoor lights checked for activity and quiet. Turned off on night and away rounds when Turn Off Monitored Lights is on.",
@@ -155,7 +155,7 @@
           },
           "night_alarm": {
             "name": "At Night",
-            "description": "Optional. Arms the Alarm Panel chosen under When Everyone Is Away once a night round finds the house still. Night Watchman never disarms a night arm; use your own morning automation for that.",
+            "description": "Optional. Arms the Alarm Panel chosen under When Everyone Is Away once a night round finds the house still. Home Watchman never disarms a night arm; use your own morning automation for that.",
             "data": {
               "night_arm": "Arm When the House Is Still",
               "night_arm_mode": "Night Arm Mode"
@@ -177,10 +177,10 @@
               "presence_simulation_switch": "Presence Simulation Switch"
             },
             "data_description": {
-              "away_enabled": "When on, Night Watchman waits for the quiet period after the last person leaves, runs one secure round, then can arm an alarm and start Presence Simulation.",
+              "away_enabled": "When on, Home Watchman waits for the quiet period after the last person leaves, runs one secure round, then can arm an alarm and start Presence Simulation.",
               "away_people": "Every person here must be away before the secure round runs.",
               "leave_on_when_away": "Not used for activity. Outdoor lights such as Front Yard and Backyard. Left alone when everyone leaves; night rounds can still turn them off.",
-              "away_alarm": "Optional. Armed after a successful secure round. Disarmed when someone comes home only if Night Watchman armed it.",
+              "away_alarm": "Optional. Armed after a successful secure round. Disarmed when someone comes home only if Home Watchman armed it.",
               "away_alarm_mode": "How to arm the panel after the secure round. Away is usual when everyone has left.",
               "presence_simulation_switch": "Optional. Turned on after that secure round. Turned off when someone comes home. Night rounds are skipped while everyone is away."
             }
