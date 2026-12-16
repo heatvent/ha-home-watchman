@@ -18,8 +18,6 @@ from .const import (
     CONF_INTERVAL,
     CONF_START,
     DOMAIN,
-    OLD_TITLE,
-    TITLE,
     PLATFORMS,
 )
 from .helpers import (
@@ -48,7 +46,7 @@ from .actions import (
     _set_presence,
 )
 from .runtime import (
-    NightWatchmanRuntime,
+    HomeWatchmanRuntime,
     RoundOutcome,
     _away_already_secured,
     _remaining_quiet_seconds,
@@ -70,14 +68,12 @@ _LOCK_RETRY_SECONDS = 15 * 60
 _AWAY_QUIET_FLOOR_SECONDS = 60
 
 
-type WatchmanConfigEntry = ConfigEntry["NightWatchmanRuntime"]
+type WatchmanConfigEntry = ConfigEntry["HomeWatchmanRuntime"]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> bool:
     """Set up one Home Watchman entry."""
-    if entry.title == OLD_TITLE:
-        hass.config_entries.async_update_entry(entry, title=TITLE)
-    runtime = NightWatchmanRuntime(entry)
+    runtime = HomeWatchmanRuntime(entry)
     entry.runtime_data = runtime
     store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
     stored = await store.async_load()

@@ -16,10 +16,10 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Add the manual round button."""
-    async_add_entities([NightWatchmanRunButton(entry.runtime_data)])
+    async_add_entities([HomeWatchmanRunButton(entry.runtime_data)])
 
 
-class NightWatchmanRunButton(ButtonEntity):
+class HomeWatchmanRunButton(ButtonEntity):
     """Run locks and lights now, without waiting for the quiet period."""
 
     _attr_has_entity_name = True

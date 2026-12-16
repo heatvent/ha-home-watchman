@@ -1,9 +1,8 @@
 """Constants for Home Watchman."""
 
-# The integration was called Night Watchman before 1.1.0. The domain stays, because changing
-# it would make Home Assistant treat it as a new integration and lose the settings.
-DOMAIN = "night_watchman"
-OLD_TITLE = "Night Watchman"
+DOMAIN = "home_watchman"
+# The domain before 2.0.0. Setup copies the settings of an entry left over from it.
+OLD_DOMAIN = "night_watchman"
 TITLE = "Home Watchman"
 
 CONF_START = "start"
