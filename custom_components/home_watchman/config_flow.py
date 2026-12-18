@@ -34,6 +34,7 @@ from .const import (
     CONF_KEEP_ON_LIGHTS,
     CONF_LEAVE_ON_WHEN_AWAY,
     CONF_MONITOR_ALL,
+    CONF_CATCH_UP,
     CONF_NIGHT_ALARM,
     CONF_NIGHT_ARM,
     CONF_NIGHT_ARM_MODE,
@@ -101,6 +102,9 @@ def _schedule_schema(defaults: dict[str, Any]) -> vol.Schema:
             ): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=5, max=180, step=5, mode="box", unit_of_measurement="min")
             ),
+            vol.Required(
+                CONF_CATCH_UP, default=bool(defaults.get(CONF_CATCH_UP, False))
+            ): selector.BooleanSelector(),
             vol.Required(
                 CONF_NOTIFY_SERVICE, default=defaults.get(CONF_NOTIFY_SERVICE, "phones_group")
             ): selector.TextSelector(),

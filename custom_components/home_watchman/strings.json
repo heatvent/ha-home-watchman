@@ -12,6 +12,7 @@
           "end": "Last round",
           "interval": "Minutes between rounds",
           "quiet_minutes": "Quiet period",
+          "catch_up": "Catch-up round",
           "notify_service": "Notify service",
           "activity_lights": "Monitored Lights",
           "activity_motion": "Monitored Motion Sensors",
@@ -79,6 +80,7 @@
           }
         },
         "data_description": {
+          "catch_up": "When a round is skipped because of recent motion or a door, try once more after the quiet period, if that comes before the next round (or within one interval after the last round). It follows the same rules as a night round, including arming when the house is still.",
           "activity_lights": "Indoor lights checked for activity and quiet. Turned off on night and away rounds when Turn Off Monitored Lights is on.",
           "activity_motion": "A recent motion change skips the round, including indoor cameras if you add them.",
           "activity_doors": "A recent open or close skips the round. This does not lock or close the door.",
@@ -103,6 +105,7 @@
         "title": "Home Watchman",
         "description": "Rounds run from the first time through the last time. Motion or a door change during the quiet period skips the round. A recent light change still allows locks and leaves those lights on.",
         "data_description": {
+          "catch_up": "When a round is skipped because of recent motion or a door, try once more after the quiet period, if that comes before the next round (or within one interval after the last round). It follows the same rules as a night round, including arming when the house is still.",
           "activity_lights": "Indoor lights checked for activity and quiet. Turned off on night and away rounds when Turn Off Monitored Lights is on.",
           "activity_motion": "A recent motion change skips the round, including indoor cameras if you add them.",
           "activity_doors": "A recent open or close skips the round. This does not lock or close the door.",
@@ -120,6 +123,7 @@
           "end": "Last round",
           "interval": "Minutes between rounds",
           "quiet_minutes": "Quiet period",
+          "catch_up": "Catch-up round",
           "notify_service": "Notify service",
           "activity_lights": "Monitored Lights",
           "activity_motion": "Monitored Motion Sensors",

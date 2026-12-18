@@ -31,6 +31,7 @@ from .const import (
     DEFAULT_AWAY_ALARM_MODE,
     DEFAULT_NIGHT_ARM_MODE,
     NIGHT_ARM_MODES,
+    CONF_CATCH_UP,
     CONF_NIGHT_ALARM,
     CONF_NIGHT_ARM,
     CONF_NIGHT_ARM_MODE,
@@ -336,3 +337,8 @@ def _window_start(local: datetime, start: int, end: int) -> datetime:
     if end < start and now_m <= end:
         return start_today - timedelta(days=1)
     return start_today
+
+
+def _catch_up(options: dict[str, Any]) -> bool:
+    """Optional catch-up round after a night round skipped for recent activity. Off by default."""
+    return bool(options.get(CONF_CATCH_UP, False))

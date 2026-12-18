@@ -27,7 +27,7 @@ This was called **Night Watchman** before version 1.1.0, and version 2.0.0 chang
 
 ### Quiet house
 
-A round proceeds when motion sensors and doors have been quiet. A light that is simply left on does not count. A recent light change does not skip locks: those lights stay on and the notice names them. Recent motion or a door open or close skips the whole round. A catch-up round then runs after the quiet period if that is before the next scheduled round (see Night rounds).
+A round proceeds when motion sensors and doors have been quiet. A light that is simply left on does not count. A recent light change does not skip locks: those lights stay on and the notice names them. Recent motion or a door open or close skips the whole round. With **Catch-up round** on, one more round then runs after the quiet period if that is before the next scheduled round (see Night rounds).
 
 ### What a secure round does
 
@@ -54,7 +54,7 @@ Turn on **Arm When the House Is Still** (in the **At Night** section) to have a 
 - someone on the People Who Must Be Away list is home (the away path owns an empty house);
 - the panel reports **disarmed** (never while arming, pending, triggered or already armed).
 
-If a round finds the house still busy, a **catch-up round** runs once motion and doors have been quiet for the quiet period, as long as that is before the next scheduled round (or, after the last slot, within one interval of it: 6:00 AM with the defaults). More motion during that wait pushes it back again. A catch-up round after the last slot sends its own notice, because the night summary has already gone out. The mode is Home (default) or Night. You get an **Alarm armed Home** notice, or **Alarm arm failed**. Home Watchman never disarms a night arm: turning it off in the morning is left to you or your own automation.
+If a round finds the house still busy and **Catch-up round** is on (off by default), a catch-up round runs once motion and doors have been quiet for the quiet period, as long as that is before the next scheduled round (or, after the last slot, within one interval of it: 6:00 AM with the defaults). More motion during that wait pushes it back again. A catch-up round after the last slot sends its own notice, because the night summary has already gone out. The mode is Home (default) or Night. You get an **Alarm armed Home** notice, or **Alarm arm failed**. Home Watchman never disarms a night arm: turning it off in the morning is left to you or your own automation.
 
 ### Away when everyone leaves (optional)
 
@@ -137,6 +137,7 @@ Copy only `custom_components/home_watchman` into your Home Assistant `custom_com
 | First round / Last round | Night window when clock rounds are allowed. Default 1:00 AM through 5:00 AM. |
 | Minutes between rounds | How often a night round is attempted inside that window. Default 60. |
 | Quiet period | How long monitored devices must stay unchanged before a round proceeds. Default 45 minutes. Also used after the last person leaves for the away path. |
+| Catch-up round | Off by default. After a night round skipped for recent motion or a door, run one more round once the quiet period has passed, if that is before the next round (or within one interval after the last one). With 30-minute rounds and a 45-minute quiet period it only helps when the activity was more than 15 minutes before the skipped round; otherwise the next scheduled round simply tries again. |
 | Notify service | Where notices go. One name or a comma-separated list of notify services or entities. Leave off `notify.`. Example: `phones_group, email_group`. |
 | Monitored Lights | Indoor lights used for quiet/activity. |
 | Turn Off Monitored Lights | Turns those lights off on night and away rounds. |
