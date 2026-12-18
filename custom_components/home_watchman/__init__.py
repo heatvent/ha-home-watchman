@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, callback
@@ -66,6 +66,12 @@ _LOCK_RETRY_SECONDS = 15 * 60
 
 
 _AWAY_QUIET_FLOOR_SECONDS = 60
+
+
+_CATCH_UP_FLOOR_SECONDS = 60
+
+
+_ACTIVE_SKIP = "Skipped: the house is still active"
 
 
 type WatchmanConfigEntry = ConfigEntry["HomeWatchmanRuntime"]
@@ -175,6 +181,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
     async def _enabled_changed(enabled: bool) -> None:
         if not enabled:
             runtime.cancel_away_retry()
+            _cancel_catch_up()
             return
         await _schedule_away_if_needed()
 
@@ -214,6 +221,34 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
             _LOGGER.info("Home Watchman stopped presence simulation because someone came home")
             await _notify(hass, options, "Presence simulation stopped.")
 
+    def _cancel_catch_up() -> None:
+        if runtime._catch_up is not None:
+            runtime._catch_up()
+            runtime._catch_up = None
+
+    def _schedule_catch_up(options: dict[str, Any], deadline: datetime, is_last: bool) -> None:
+        """A night round was skipped because the house was busy: try once more after the quiet period.
+
+        The catch-up must land before the next scheduled round (or one interval after the
+        last round), so it only fills a gap and never doubles up with the clock.
+        """
+        _cancel_catch_up()
+        delay = max(_CATCH_UP_FLOOR_SECONDS, _remaining_quiet_seconds(hass, options, runtime, include_lights=False) + 15)
+        at = dt_util.as_local(dt_util.utcnow()) + timedelta(seconds=delay)
+        if at >= deadline:
+            return
+
+        async def _catch_up(_now: datetime | None = None) -> None:
+            runtime._catch_up = None
+            if not runtime.enabled:
+                return
+            local = dt_util.as_local(dt_util.utcnow())
+            if local >= deadline:
+                return
+            await _night_round(_settings(entry), local, deadline, is_last, catch_up=True)
+
+        runtime._catch_up = async_call_later(hass, delay, _catch_up)
+
     async def _tick(now: datetime) -> None:
         """Night schedule only. Away securing is triggered by people leaving, not by the clock."""
         if not runtime.enabled:
@@ -229,8 +264,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
         now_m = local.hour * 60 + local.minute
         if not round_is_due(now_m, start, end, interval):
             return
+        _cancel_catch_up()
         last_due = _last_due_minute(start, end, interval)
         is_last = last_due is not None and now_m == last_due
+        deadline = local.replace(second=0, microsecond=0) + timedelta(minutes=interval)
+        await _night_round(options, local, deadline, is_last)
+
+    async def _night_round(
+        options: dict[str, Any],
+        local: datetime,
+        deadline: datetime,
+        is_last: bool,
+        *,
+        catch_up: bool = False,
+    ) -> None:
+        start = _minutes(options.get(CONF_START, "01:00:00"))
+        end = _minutes(options.get(CONF_END, "05:00:00"))
+        if start is None or end is None:
+            return
         away_owns = (
             _away_enabled(options)
             and bool(_away_people(options))
@@ -239,7 +290,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
         )
         if away_owns:
             _LOGGER.debug("Home Watchman skipped the night round because everyone is away")
-            if is_last:
+            if is_last and not catch_up:
                 await _send_night_summary(options, local, start, end, away=True)
             return
 
@@ -252,10 +303,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
             lock_when_only_lights_active=True,
             notify_mode="failures",
         )
+        if catch_up and outcome.summary.startswith(_ACTIVE_SKIP):
+            # Still busy (someone moved during the wait). Try again while there is time.
+            _schedule_catch_up(options, deadline, is_last)
+            return
         summary = await _night_arm_after(options, local, outcome)
-        await _remember_night_round(local, summary, start, end)
-        if is_last:
+        if catch_up:
+            summary = f"Catch-up round: {summary}"
+            runtime.record_round(local, summary)
+        if catch_up and is_last:
+            # The night summary already went out after the last slot: report this one on its own.
+            await _notify(hass, options, summary)
+        else:
+            await _remember_night_round(local, summary, start, end)
+        if is_last and not catch_up:
             await _send_night_summary(options, local, start, end, away=False)
+        if not catch_up and outcome.summary.startswith(_ACTIVE_SKIP):
+            _schedule_catch_up(options, deadline, is_last)
 
     async def _night_arm_after(options: dict[str, Any], local: datetime, outcome: RoundOutcome) -> str:
         """Optional night arm. Only after a still, secure round with someone home and the panel disarmed.
@@ -342,6 +406,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
 
     entry.async_on_unload(entry.add_update_listener(_reload))
     entry.async_on_unload(runtime.cancel_away_retry)
+    entry.async_on_unload(_cancel_catch_up)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await _schedule_away_if_needed()
     return True

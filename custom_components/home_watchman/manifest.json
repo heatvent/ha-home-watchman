@@ -9,5 +9,5 @@
   "issue_tracker": "https://github.com/heatvent/ha-home-watchman/issues",
   "loggers": ["custom_components.home_watchman"],
   "requirements": [],
-  "version": "2.0.0"
+  "version": "2.1.0"
 }
