@@ -79,6 +79,7 @@ class HomeWatchmanRuntime:
         self.night_log: list[dict[str, str]] = []
         self.last_away_problem: str | None = None
         self._away_retry: Callable[[], None] | None = None
+        self._catch_up: Callable[[], None] | None = None
         self.on_enabled_change: Callable[[bool], Awaitable[None]] | None = None
         self.run_now: Callable[[], Awaitable[None]] | None = None
         self.save_state: Callable[[], Awaitable[None]] | None = None
@@ -170,13 +171,22 @@ def _stamp_self_action(hass: HomeAssistant, runtime: HomeWatchmanRuntime, entity
     runtime.note_self_action(entity_id, when)
 
 
-def _remaining_quiet_seconds(hass: HomeAssistant, options: dict[str, Any], runtime: HomeWatchmanRuntime) -> int:
-    """Seconds still needed before the house counts as quiet. Zero when it already is."""
+def _remaining_quiet_seconds(
+    hass: HomeAssistant,
+    options: dict[str, Any],
+    runtime: HomeWatchmanRuntime,
+    *,
+    include_lights: bool = True,
+) -> int:
+    """Seconds still needed before the house counts as quiet. Zero when it already is.
+
+    Night rounds only skip for motion and doors, so their catch-up leaves lights out.
+    """
     quiet_seconds = _positive_int(options.get(CONF_QUIET_MINUTES), 45) * 60
     now = dt_util.as_local(dt_util.utcnow())
     ignore = set(_home_mode_only_lights(options))
     latest: datetime | None = None
-    for entity_id in _activity_entities(options):
+    for entity_id in _activity_entities(options, include_lights=include_lights):
         if entity_id in ignore:
             continue
         stamp = _activity_stamp(hass, entity_id, runtime)
