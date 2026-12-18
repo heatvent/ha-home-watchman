@@ -2,6 +2,7 @@
 
 from datetime import datetime, timedelta
 
+import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
@@ -26,6 +27,13 @@ from custom_components.home_watchman.const import (
 
 ALARM = "alarm_control_panel.house"
 MOTION = "binary_sensor.hall_motion"
+
+
+@pytest.fixture(autouse=True)
+def _instant_confirms(monkeypatch):
+    # Frozen test time never lets the short confirm sleeps finish; make them instant.
+    monkeypatch.setattr("custom_components.home_watchman.actions._LOCK_CONFIRM_DELAY", 0)
+    monkeypatch.setattr("custom_components.home_watchman.actions._ALARM_CONFIRM_DELAY", 0)
 
 
 async def _setup(hass: HomeAssistant, freezer: FrozenDateTimeFactory, interval: int = 60) -> tuple[list, list]:
