@@ -15,6 +15,7 @@ from custom_components.home_watchman.const import (
     CONF_ACTIVITY_MOTION,
     CONF_AWAY_ALARM,
     CONF_AWAY_PEOPLE,
+    CONF_CATCH_UP,
     CONF_END,
     CONF_INTERVAL,
     CONF_NIGHT_ALARM,
@@ -36,7 +37,9 @@ def _instant_confirms(monkeypatch):
     monkeypatch.setattr("custom_components.home_watchman.actions._ALARM_CONFIRM_DELAY", 0)
 
 
-async def _setup(hass: HomeAssistant, freezer: FrozenDateTimeFactory, interval: int = 60) -> tuple[list, list]:
+async def _setup(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, interval: int = 60, catch_up: bool = True
+) -> tuple[list, list]:
     freezer.move_to(_at(2, 0))
     hass.states.async_set(ALARM, "disarmed")
     hass.states.async_set(MOTION, "off")
@@ -57,6 +60,7 @@ async def _setup(hass: HomeAssistant, freezer: FrozenDateTimeFactory, interval: 
         CONF_START: "01:00:00",
         CONF_END: "05:00:00",
         CONF_INTERVAL: interval,
+        CONF_CATCH_UP: catch_up,
         CONF_NOTIFY_SERVICE: "phones_group",
         CONF_ACTIVITY_MOTION: [MOTION],
         CONF_AWAY_PEOPLE: ["person.someone"],
@@ -127,3 +131,22 @@ async def test_no_catch_up_past_next_round(hass: HomeAssistant, freezer: FrozenD
     await _move(hass, freezer, _at(4, 0, 10))
     await _move(hass, freezer, _at(4, 29))
     assert armed == []
+
+
+async def test_no_catch_up_when_option_off(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    armed, _notes = await _setup(hass, freezer, catch_up=False)
+    await _motion(hass, freezer, _at(3, 46))
+    await _move(hass, freezer, _at(4, 0, 10))
+    await _move(hass, freezer, _at(4, 40))
+    assert armed == []
+
+
+async def test_catch_up_with_half_hour_rounds(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    # Round at 4:00 skipped by motion at 3:20; quiet again at 4:05, before the 4:30 round.
+    armed, _notes = await _setup(hass, freezer, interval=30)
+    await _motion(hass, freezer, _at(3, 20))
+    await _move(hass, freezer, _at(3, 30, 10))
+    await _move(hass, freezer, _at(4, 0, 10))
+    assert armed == []
+    await _move(hass, freezer, _at(4, 6))
+    assert armed == [ALARM]

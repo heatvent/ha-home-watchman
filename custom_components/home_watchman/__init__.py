@@ -25,6 +25,7 @@ from .helpers import (
     _away_alarm,
     _away_enabled,
     _away_people,
+    _catch_up,
     _clock_label,
     _last_due_minute,
     _minutes,
@@ -233,12 +234,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
         last round), so it only fills a gap and never doubles up with the clock.
         """
         _cancel_catch_up()
+        if not _catch_up(options):
+            return
         delay = max(_CATCH_UP_FLOOR_SECONDS, _remaining_quiet_seconds(hass, options, runtime, include_lights=False) + 15)
         at = dt_util.as_local(dt_util.utcnow()) + timedelta(seconds=delay)
         if at >= deadline:
             return
 
-        async def _catch_up(_now: datetime | None = None) -> None:
+        async def _run_catch_up(_now: datetime | None = None) -> None:
             runtime._catch_up = None
             if not runtime.enabled:
                 return
@@ -247,7 +250,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WatchmanConfigEntry) -> 
                 return
             await _night_round(_settings(entry), local, deadline, is_last, catch_up=True)
 
-        runtime._catch_up = async_call_later(hass, delay, _catch_up)
+        runtime._catch_up = async_call_later(hass, delay, _run_catch_up)
 
     async def _tick(now: datetime) -> None:
         """Night schedule only. Away securing is triggered by people leaving, not by the clock."""
