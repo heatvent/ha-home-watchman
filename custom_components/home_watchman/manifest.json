@@ -1,0 +1,13 @@
+{
+  "domain": "home_watchman",
+  "name": "Home Watchman",
+  "codeowners": ["@heatvent"],
+  "config_flow": true,
+  "documentation": "https://github.com/heatvent/ha-home-watchman",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/heatvent/ha-home-watchman/issues",
+  "loggers": ["custom_components.home_watchman"],
+  "requirements": [],
+  "version": "2.2.0"
+}
