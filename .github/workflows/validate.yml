@@ -50,7 +50,7 @@ jobs:
           python-version: "3.14"
 
       - name: Install test dependencies
-        run: pip install pytest-homeassistant-custom-component pytest-timeout
+        run: pip install pytest-homeassistant-custom-component pytest-timeout "habluetooth<10"
 
       - name: Run tests
         run: python -m pytest -q --timeout=120 -o faulthandler_timeout=110
