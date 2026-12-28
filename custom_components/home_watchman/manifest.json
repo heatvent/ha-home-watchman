@@ -1,6 +1,7 @@
 {
   "domain": "home_watchman",
   "name": "Home Watchman",
+  "categories": ["security_safety.locks_access"],
   "codeowners": ["@heatvent"],
   "config_flow": true,
   "documentation": "https://github.com/heatvent/ha-home-watchman",
